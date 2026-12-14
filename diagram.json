@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "author": "breathing_guide",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-attiny85", "id": "tiny", "top": 40, "left": 20, "attrs": { "clock": "8" } },
+    { "type": "wokwi-led-ring", "id": "ring", "top": -110, "left": 180, "attrs": { "pixels": "12" } },
+    { "type": "wokwi-potentiometer", "id": "pot", "top": 120, "left": -120, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "btn", "top": 135, "left": 180, "attrs": { "color": "grey", "label": "PB1 Mode/Palette" } },
+    { "type": "wokwi-resistor", "id": "r_data", "top": 55, "left": 115, "attrs": { "value": "330" } },
+    { "type": "wokwi-led", "id": "haptic_led", "top": -40, "left": -95, "attrs": { "color": "orange", "label": "PB3 Haptic" } },
+    { "type": "wokwi-resistor", "id": "r_hap", "top": 20, "left": -95, "attrs": { "value": "330" } },
+    { "type": "wokwi-vcc", "id": "vcc", "top": -80, "left": 20, "attrs": {} },
+    { "type": "wokwi-gnd", "id": "gnd", "top": 210, "left": 20, "attrs": {} }
+  ],
+  "connections": [
+    [ "tiny:VCC", "vcc:VCC", "red", [ "v0" ] ],
+    [ "tiny:GND", "gnd:GND", "black", [ "v0" ] ],
+    [ "ring:VCC", "vcc:VCC", "red", [ "v0" ] ],
+    [ "ring:GND", "gnd:GND", "black", [ "v0" ] ],
+    [ "tiny:PB0", "r_data:1", "green", [ "v0" ] ],
+    [ "r_data:2", "ring:DIN", "green", [ "v0" ] ],
+    [ "pot:VCC", "vcc:VCC", "red", [ "v0" ] ],
+    [ "pot:GND", "gnd:GND", "black", [ "v0" ] ],
+    [ "pot:SIG", "tiny:PB4", "gold", [ "v0" ] ],
+    [ "tiny:PB1", "btn:1.l", "blue", [ "v0" ] ],
+    [ "btn:2.l", "gnd:GND", "black", [ "v0" ] ],
+    [ "tiny:PB3", "r_hap:2", "orange", [ "v0" ] ],
+    [ "r_hap:1", "haptic_led:A", "orange", [ "v0" ] ],
+    [ "haptic_led:C", "gnd:GND", "black", [ "v0" ] ]
+  ]
+}

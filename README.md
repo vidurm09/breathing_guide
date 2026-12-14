@@ -64,33 +64,19 @@ Optional pins (`PB1`, `PB3`) are plug-and-play—the firmware works identically 
 > - Solder the `330 Ω` data wire to **`DI` (Data In)** — soldering to `DO` will leave the ring dark.
 > - Default firmware sets `#define BOTTOM_LED 6` (LED 0 at 12 o'clock). If you align the Stemedu ring's solder pads (behind LED 0) with the diffuser's 6 o'clock wire notch, change `#define BOTTOM_LED 0` in [`sigh.ino`](sigh.ino) so the Lung Bloom rises upward.
 
-### Wiring Diagram (DIP-8 Top View)
-```text
-                         ATtiny85 (in 8-pin DIP socket)
-                           ┌─────────∪─────────┐
-              (NC) RESET ──┤1 PB5        VCC 8├── +3V/5V (CR2032 Red / USB +5V)
-  [Optional] Haptic Base ──┤2 PB3        PB2 7├── (NC — leave free for ISP SCK)
-    WH148 Pot Mid (Lug 2)──┤3 PB4/A2     PB1 6├── [Optional] Tactile Button ── GND
-       GND (CR2032 Black)──┤4 GND        PB0 5├── 330 Ω Resistor ──► LED Ring DI
-                           └───────────────────┘
+### Wiring Diagrams
+> See the full step-by-step scratch-to-prototype checklist in [**`docs/BUILD_GUIDE.md`**](docs/BUILD_GUIDE.md).
 
-  Power Rail Passives:
-    • 0.1 µF ceramic cap:      directly across ATtiny85 Pin 8 (VCC) and Pin 4 (GND)
-    • 100–470 µF electrolytic: across LED Ring VCC (+) and GND (– stripe); bend flat if placed under the ring
+![Core Runtime Schematic](docs/schematics/schematic_core.png)
 
-  Taiss WH148 Potentiometer (looking at shaft, lugs pointing DOWN):
-    • Lug 1 (Left)   ──► GND
-    • Lug 2 (Middle) ──► ATtiny85 Pin 3 (PB4 / A2)
-    • Lug 3 (Right)  ──► VCC   (clockwise = slower/deeper breaths; swap Lug 1 & 3 to reverse)
-    • Mounting: Push M7 bushing through the 7.3 mm side hole in case_top (anti-rotation tab at 9 o'clock
-      so lugs point down), tighten the included washer + M7 nut outside, and press on the included 6 mm knob.
+<details>
+<summary>Show Arduino Uno ISP Programming &amp; Optional PB1/PB3 Add-On Schematics</summary>
 
-  [Optional] PB3 Haptic Coin Motor Driver (verify E-B-C vs C-B-E pinout on 2N2222 vs P2N2222A!):
-    PB3 (Pin 2) ── 1 kΩ ──► 2N2222 Base (B)
-    2N2222 Emitter (E)  ──► GND
-    2N2222 Collector (C)──► Coin Motor (-) & 1N4148 Anode
-    VCC                 ──► Coin Motor (+) & 1N4148 Cathode (stripe toward VCC)
-```
+![Arduino Uno ISP Programming Schematic](docs/schematics/schematic_isp.png)
+
+![Optional PB1 Button and PB3 Haptic Coin Motor Schematic](docs/schematics/schematic_optional.png)
+
+</details>
 
 ### Live AVR Circuit Simulation (Wokwi)
 [`diagram.json`](diagram.json) and [`wokwi.toml`](wokwi.toml) provide a ready-to-run virtual ATtiny85 circuit:

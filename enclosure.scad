@@ -35,6 +35,8 @@ halo_reveal   = 2.5;    // How proud the diffuser sits above the optional case
 pcb_w         = 40.0;   // Rindion 4x6 cm perfboard width
 pcb_l         = 60.0;   // Rindion 4x6 cm perfboard length
 pcb_h         = 1.6;
+pcb_hole_inset = 2.0;   // Standard 4x6 cm FR-4 M2 corner hole inset (36x56 mm pitch; verify with calipers)
+pcb_y_center  = 8.0;    // Shifted -2 mm toward front for 2.95 mm rear USB cable bend clearance
 pcb_standoff  = 8.5;    // Clears 6.0 mm CR2032 holder + 2.5 mm for clipped through-hole solder pins
 
 batt_l        = 34.1;   // AEDIKO 1x CR2032 holder with ON/OFF switch
@@ -49,10 +51,10 @@ base_t        = 2.4;    // Base plate thickness
 case_inner_h  = 30.0;   // Generous Z headroom: clears 8.5mm standoffs + 1.6mm PCB + 11mm 100uF cap under diffuser sleeve
 corner_r      = 8.0;
 
-// Optional features
+// Optional features (Iteration 1: omitted for zero-extra-parts build; flip to true if adding)
 tilt_angle    = 0;      // 0 = flat bedside pebble; 25 = angled desk face (case_base + catch-lip wedge)
-add_btn_hole  = true;   // Optional PB1 6x6 mm tactile button (3.8 mm actuator bore w/ 0.4 mm knock-out + internal pocket)
-add_motor_pkt = true;   // Optional PB3 10.5 mm coin vibration motor pocket (with radial wire slot)
+add_btn_hole  = false;  // Optional PB1 6x6 mm tactile button (3.8 mm actuator bore w/ 0.4 mm knock-out + internal pocket)
+add_motor_pkt = false;  // Optional PB3 10.5 mm coin vibration motor pocket (with radial wire slot)
 
 $fn = 72;
 
@@ -125,7 +127,7 @@ module diffuser_cap() {
 // Upright transform: translate([0, 0, shell_h + base_t]) rotate([180, 0, 0]) -> Y_asm = -y, Z_asm = shell_h + base_t - z.
 module case_top_shell() {
     socket_d     = diff_od + 2 * fdm_tol;
-    socket_depth = diff_total_h - halo_reveal; // 10.0 mm -> drops to Z_asm = 22.4 mm (12.3 mm above PCB top!)
+    socket_depth = diff_total_h - halo_reveal; // 10.0 mm -> drops to Z_asm = 25.2 mm (12.7 mm above PCB top!)
     shell_h      = case_inner_h + case_wall;   // 32.8 mm
 
     // Dedicated WH148 potentiometer bay: local Y = +31 -> upright Y_asm = -31 mm (clear of PCB at Y = -20..+40)
@@ -221,19 +223,20 @@ module case_base_tray() {
             translate([0, lip_l / 2, base_t + lip_h / 2 + 0.2])
                 cube([4.8, 6.0, lip_h + 1.0], center = true);
 
-            // Bottom slide-switch access cutout for AEDIKO CR2032 holder (16 x 10 mm finger slot, offset by batt_sw_x_off)
-            translate([batt_sw_x_off, 18.0, base_t / 2])
-                cube([16.0, 10.0, base_t + 1.0], center = true);
+            // Bottom slide-switch access cutout for AEDIKO CR2032 holder (14 x 10 mm finger slot; clamped clear of +X rail)
+            sw_x = min(batt_sw_x_off, batt_l / 2 - 7.5);
+            translate([sw_x, 18.0, base_t / 2])
+                cube([14.0, 10.0, base_t + 1.0], center = true);
         }
 
-        // Crush ribs around outer press-fit lip (0.10 mm radial interference; split on +Y to clear USB notch)
+        // Crush ribs around outer press-fit lip (true 0.10 mm radial interference; split on +Y to clear USB notch)
         for (sx = [-1, 1])
-            translate([sx * (lip_w / 2 - 0.10), 0, base_t + lip_h / 2])
+            translate([sx * (lip_w / 2), 0, base_t + lip_h / 2])
                 cube([rib_proud * 2, 4.0, lip_h - 0.6], center = true);
-        translate([0, -(lip_l / 2 - 0.10), base_t + lip_h / 2])
+        translate([0, -(lip_l / 2), base_t + lip_h / 2])
             cube([4.0, rib_proud * 2, lip_h - 0.6], center = true);
         for (sx = [-1, 1])
-            translate([sx * 12.0, lip_l / 2 - 0.10, base_t + lip_h / 2])
+            translate([sx * 12.0, lip_l / 2, base_t + lip_h / 2])
                 cube([4.0, rib_proud * 2, lip_h - 0.6], center = true);
 
         // AEDIKO 1x CR2032 Holder retention rails (34.1 x 23.9 mm pocket at Y = +18)
@@ -248,15 +251,17 @@ module case_base_tray() {
             translate([0, batt_y + sy * (batt_w / 2 + fdm_tol + 0.8), base_t + 2.1])
                 cube([batt_l - 6.0, 1.6, 4.6], center = true);
 
-        // Rindion 4x6 cm Perfboard corner support posts (Y = -20..+40 -> completely inside lip & clear of pot bay)
-        // 8.5 mm tall (2.5 mm solder clearance over 6 mm CR2032) + 1.8 mm alignment pins for standard 2 mm corner holes
+        // Rindion 4x6 cm Perfboard corner support posts (Y = -22..+38 -> 2.95 mm rear USB bend corridor & clear of pot bay)
+        // 8.5 mm tall (2.5 mm solder clearance over 6 mm CR2032) + 1.7 mm chamfered alignment pins for 2 mm corner holes
         for (sx = [-1, 1], sy = [-1, 1]) {
-            px = sx * (pcb_w / 2 - 1.5);
-            py = 10.0 + sy * (pcb_l / 2 - 1.5);
+            px = sx * (pcb_w / 2 - pcb_hole_inset);
+            py = pcb_y_center + sy * (pcb_l / 2 - pcb_hole_inset);
             translate([px, py, base_t + pcb_standoff / 2 - 0.1])
                 cylinder(d = 3.8, h = pcb_standoff + 0.2, center = true);
-            translate([px, py, base_t + pcb_standoff + 0.9])
-                cylinder(d = 1.8, h = 2.0, center = true);
+            translate([px, py, base_t + pcb_standoff - 0.1])
+                cylinder(d = 1.7, h = 1.7);
+            translate([px, py, base_t + pcb_standoff + 1.6])
+                cylinder(d1 = 1.7, d2 = 1.1, h = 0.4);
         }
 
         // Optional 10.5 mm coin vibration motor ring pocket (front-left bay) with radial wire-exit slot
@@ -288,9 +293,9 @@ module desk_tilt_wedge() {
                         translate([0, case_outer_l / 2, wedge_h + 10.0])
                             cube([case_outer_w + 4, case_outer_l * 1.6, (wedge_h + 10.0) * 2], center = true);
             }
-            // 4.0 mm tall front catch lip along -Y edge so the enclosure never slides off at 25 deg
-            translate([0, -(case_outer_l / 2 + 1.5), (4.0 + lip_catch) / 2])
-                cube([case_outer_w - corner_r * 2, 3.0, 4.0 + lip_catch], center = true);
+            // 4.0 mm tall front catch lip along -Y edge (overlaps 1.0 mm into wedge for clean manifold union)
+            translate([0, -(case_outer_l / 2 + 1.0), (4.0 + lip_catch) / 2])
+                cube([case_outer_w - corner_r * 2, 4.0, 4.0 + lip_catch], center = true);
         }
     }
 }

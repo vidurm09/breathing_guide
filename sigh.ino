@@ -44,7 +44,7 @@
 #define HAPTIC_PULSE_MS    80         // Crisp digital pulse to overcome ERM stiction
 #define LONG_PRESS_MS      800        // Button hold time to toggle Night/Desk palette
 #define BTN_LOCKOUT_MS     50         // Post-release debounce lockout
-#define BRIGHTNESS_NIGHT   56         // Warm B=0 default (visible through 1mm PLA; 5V USB / LiPo recommended)
+#define BRIGHTNESS_NIGHT   32         // Warm B=0 default (CR2032-friendly w/ 1.8V BOD; raise to 56 on 5V USB)
 #define BRIGHTNESS_DESK    128        // Desk Teal mode (higher contrast for bright rooms)
 
 // --- LED Buffer & Driver ---
@@ -249,8 +249,8 @@ static void enterStandbySleep() {
   stopHaptic();
   clearRing();
 
-  // Wait 20ms for power rail to rebound after LEDs turn off before capturing wake reference
-  delay(20);
+  // Wait 100ms for power rail (up to 470uF on CR2032) to rebound after LEDs turn off before capturing wake reference
+  delay(100);
   (void)analogRead(POT_PIN); // Discard first sample
   uint16_t sleepPotRef = analogRead(POT_PIN);
 
@@ -576,6 +576,10 @@ void setup() {
   pinMode(BUTTON_PIN, INPUT_PULLUP);
   pinMode(HAPTIC_PIN, OUTPUT);
   digitalWrite(HAPTIC_PIN, LOW);
+#if defined(__AVR_ATtiny85__)
+  pinMode(2, INPUT_PULLUP); // Prevent floating-pin leakage on unused PB2
+  PRR |= (1 << PRUSI);      // Power down unused USI peripheral
+#endif
 
   // Initialize potentiometer cleanly (no white-LED boot glitch)
   (void)analogRead(POT_PIN);

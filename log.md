@@ -17,3 +17,15 @@
   * Created unified parametric OpenSCAD file sized to verified parts (Stemedu `37 mm` 12-LED ring, Taiss WH148 pot, Rindion `4×6 cm` perfboard, Eowpower 8-pin DIP socket, AEDIKO `1× CR2032` switch holder) with a standalone white PLA diffuser that also drops cleanly into the optional case.
 * **Interactive Web Simulator (`docs/index.html`)**:
   * Added a zero-dependency GitHub Pages / portfolio-ready 12-LED ring simulator comparing Original v1 vs v3 Lung Bloom across all three breathing modes.
+
+## 12/16/26
+* Full CAD/DFM, mesh/tolerance, and SPICE power-rail review performed using **Antigravity** with the **GemCAD** CAD & Simulation plugin (`/gemcad-opensource`, `/gemcad-spice-power`), **OpenSCAD 2021.01**, **Ngspice 41**, **Trimesh 5.1.1 / Manifold3D 3.5.4 / SciPy**, and the interactive **GemCAD 3D Viewport**.
+* **Mechanical & FDM DFM (`enclosure.scad`, `stl/`)**:
+  * Restored true `0.10 mm` radial crush-rib interference on the `case_base` stepped press-fit lip (was `0.00 mm` due to offset cancellation).
+  * Fixed detached front catch lip on `desk_tilt_wedge` (`tilt_angle = 25`) by overlapping `1.0 mm` into the wedge body for a clean manifold union.
+  * Parameterized `4×6 cm` perfboard M2 hole inset (`pcb_hole_inset = 2.0`, `36 × 56 mm` pitch) with `1.7 mm` chamfered pins and shifted `pcb_y_center = 8.0` (`-2 mm`) to widen the rear USB cable bend corridor (`0.95 mm` → `2.95 mm`).
+  * Narrowed/clamped the AEDIKO CR2032 bottom slide-switch cutout (`14 × 10 mm`) clear of the `+X` battery retention rail, and defaulted `add_btn_hole = false` / `add_motor_pkt = false` for the zero-extra-parts Iteration 1 build.
+  * Regenerated and verified watertight, 2-manifold `stl/diffuser.stl`, `stl/case_top.stl`, and `stl/case_base.stl`.
+* **SPICE Power Simulation & Firmware (`sigh.ino`)**:
+  * Simulated 3.0 V CR2032 (`15–45 Ω` ESR, `100 µF` vs. `470 µF`) and 5.0 V USB transient rails in Ngspice 41; deferred the PB3 haptic coin motor (and 5 V series dropper / MOSFET driver) to Iteration 2 so Iteration 1 builds with zero new parts.
+  * Lowered `BRIGHTNESS_NIGHT` from `56` → `32` for CR2032 stability (verified `2.39 V` fresh / `2.16 V` typical without haptic; use `1.8 V` BOD fuse), increased standby rail-rebound settle delay to `100 ms` for `470 µF` bulk caps, enabled `INPUT_PULLUP` on unused `PB2`, and powered down unused USI (`PRR |= (1 << PRUSI)`).
